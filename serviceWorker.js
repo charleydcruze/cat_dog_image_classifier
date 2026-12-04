@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cat-dog-classifier-v1';
+const CACHE_NAME = 'cat-dog-classifier-v2';
 
 const ASSETS_TO_CACHE = [
     './',
@@ -37,6 +37,7 @@ self.addEventListener('activate', (event) => {
 
 // Fetch Event - Serve from network, fall back to cache when offline
 self.addEventListener('fetch', (event) => {
+    if (event.request.method !== 'GET') return;
     event.respondWith(
         fetch(event.request)
             .then((response) => {
