@@ -82,6 +82,27 @@
     const heatmapImage = document.getElementById("heatmapImage");
     const downloadPdfBtn = document.getElementById("downloadPdfBtn");
 
+    async function resizeImage(file, maxSide = 512, quality = 0.85) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const w = Math.round(bitmap.width * scale);
+    const h = Math.round(bitmap.height * scale);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, w, h);
+    bitmap.close();
+
+    return new Promise((resolve, reject) => {
+        canvas.toBlob(
+            (blob) => (blob ? resolve(blob) : reject(new Error("Could not resize image"))),
+            "image/jpeg",
+            quality
+        );
+    });
+}
+    
     // Event listener: Sends image file to Python server when Analyze Image button is clicked.
     predictBtn.addEventListener("click", async function (e) {
 
@@ -98,7 +119,14 @@
 
         // Create multipart form data object to hold binary file payload.
         const formData = new FormData();
-        formData.append("file", selectedFile);
+        let uploadFile = selectedFile;
+        try {
+            const resized = await resizeImage(selectedFile);
+            uploadFile = new File([resized], "upload.jpg", { type: "image/jpeg" });
+        } catch (err) {
+            console.warn("Resize failed, uploading original file instead:", err);
+        }
+        formData.append("file", uploadFile);
 
         // Show loading indicator and hide previous results.
         loadingText.style.display = "block";
@@ -125,7 +153,7 @@
             predictionText.innerHTML = `
                 <strong>Classification:</strong> ${data.label}<br>
                 <strong>Confidence:</strong> ${(data.confidence * 100).toFixed(2)}%<br>
-                <small style="color: #7f8c8d;">(ImageNet Class ID: ${data.class_id})</small>
+                <small style="color: #7f8c8d;">(Class ID: ${data.class_id})</small>
             `;
 
             // Set Base64 image data for the heatmap <img> tag.

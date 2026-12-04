@@ -2,8 +2,7 @@ fastapi
 uvicorn
 python-multipart
 pillow
+numpy
 opencv-python-headless
-psutil
-reportlab
-grad-cam
+onnxruntime
 fpdf2

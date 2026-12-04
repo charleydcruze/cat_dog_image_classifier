@@ -1,0 +1,9 @@
+# LOCAL USE ONLY: training, ONNX export and verification. Never deployed to Render.
+# Install CPU-only PyTorch first:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# then:
+#   pip install -r requirements-train.txt
+
+-r requirements.txt
+onnx
+grad-cam
